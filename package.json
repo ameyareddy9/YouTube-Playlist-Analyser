@@ -17,5 +17,9 @@
   "bugs": {
     "url": "https://github.com/ameyareddy9/YouTube-Playlist-Analyser/issues"
   },
-  "homepage": "https://github.com/ameyareddy9/YouTube-Playlist-Analyser#readme"
+  "homepage": "https://github.com/ameyareddy9/YouTube-Playlist-Analyser#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
 }
