@@ -1,5 +1,7 @@
 # YouTube Playlist Analyzer
 
+**Live Demo:** https://youtube-playlist-analyser-f4wu.onrender.com/
+
 YouTube doesn't let you search inside a playlist, check watch time at different speeds, or slice a course into a custom range. This app fixes that—fast, no database, no auth, and no external search libraries.
 
 ## Core Highlights
@@ -49,4 +51,3 @@ YouTube-Playlist-Analyser/
 
 ## API Endpoint
 - `GET /api/playlist?url=<encoded_playlist_url>` — Validates the URL, fetches playlist metadata and durations server-side, and returns `{ playlistId, title, channelTitle, videos }`.
-```
