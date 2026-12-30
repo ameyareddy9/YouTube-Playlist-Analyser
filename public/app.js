@@ -11,6 +11,10 @@ const totalDurationEl = document.getElementById("total-duration");
 const videosSection = document.getElementById("videos-section");
 const videoListEl = document.getElementById("video-list");
 
+const PLAYBACK_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+const speedGridEl = document.getElementById("speed-grid");
+
+
 function formatDuration(totalSeconds) {
   const safeSeconds = Math.max(0, Math.round(Number(totalSeconds) || 0));
   const hours = Math.floor(safeSeconds / 3600);
@@ -21,6 +25,27 @@ function formatDuration(totalSeconds) {
   if (minutes > 0) return `${minutes}m ${seconds}s`;
   return `${seconds}s`;
 }
+
+function renderSpeedBreakdown(totalSeconds) {
+  speedGridEl.replaceChildren();
+
+  for (const speed of PLAYBACK_SPEEDS) {
+    const pill = document.createElement("div");
+    pill.className = "speed-pill";
+
+    const label = document.createElement("span");
+    label.className = "speed-label";
+    label.textContent = `${speed}×`;
+
+    const value = document.createElement("span");
+    value.className = "speed-value";
+    value.textContent = formatDuration(totalSeconds / speed);
+
+    pill.append(label, value);
+    speedGridEl.appendChild(pill);
+  }
+}
+
 
 function setStatus(message, isError = false) {
   statusMsg.textContent = message;
@@ -36,6 +61,8 @@ function renderPlaylist(playlist) {
     0
   );
   totalDurationEl.textContent = formatDuration(totalSeconds);
+
+    renderSpeedBreakdown(totalSeconds);
 
   videoListEl.replaceChildren();
 
