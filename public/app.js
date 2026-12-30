@@ -1,6 +1,7 @@
 let currentPlaylist = null;
 let rangeStart = 1;
 let rangeEnd = 0;
+let isVideoListOpen = false;
 
 const PLAYBACK_SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
@@ -35,6 +36,9 @@ const fuzzyListEl = document.getElementById("fuzzy-list");
 const noResultsMsgEl = document.getElementById("no-results-msg");
 
 const videosSection = document.getElementById("videos-section");
+const toggleVideosBtn = document.getElementById("toggle-videos-btn");
+const toggleVideosLabel = document.getElementById("toggle-videos-label");
+const videosPanel = document.getElementById("videos-panel");
 const videoListEl = document.getElementById("video-list");
 
 function formatDuration(totalSeconds) {
@@ -97,7 +101,7 @@ function renderStudyPlan(totalSeconds) {
   const roundedDays = Math.ceil(days);
   const dayLabel = roundedDays === 1 ? "day" : "days";
 
-  plannerResultEl.textContent = `~${days.toFixed(1)} days (about ${roundedDays} ${dayLabel} at ${speed}×)`;
+  plannerResultEl.textContent = `~${days.toFixed(1)} days (${roundedDays} ${dayLabel} at ${speed}×)`;
 }
 
 function normalizeText(text) {
@@ -226,6 +230,20 @@ function getActiveVideos() {
   return currentPlaylist.videos.slice(rangeStart - 1, rangeEnd);
 }
 
+function updateVideoPanelVisibility(isSearching, matchCount) {
+  const shouldShow = isVideoListOpen || isSearching;
+  videosPanel.classList.toggle("hidden", !shouldShow);
+  toggleVideosBtn.setAttribute("aria-expanded", String(shouldShow));
+
+  if (isSearching) {
+    toggleVideosLabel.textContent = `Search results (${matchCount})`;
+  } else {
+    toggleVideosLabel.textContent = shouldShow
+      ? `Hide videos (${matchCount})`
+      : `Show videos (${matchCount})`;
+  }
+}
+
 function renderActiveView() {
   if (!currentPlaylist) return;
 
@@ -264,11 +282,23 @@ function renderActiveView() {
     !isSearching || exact.length > 0 || maybe.length > 0
   );
 
+  updateVideoPanelVisibility(isSearching, exact.length + maybe.length);
+
   summarySection.classList.remove("hidden");
   studyPlannerSection.classList.remove("hidden");
   selectionControls.classList.remove("hidden");
   videosSection.classList.remove("hidden");
 }
+
+toggleVideosBtn.addEventListener("click", () => {
+  if (searchInput.value.trim()) {
+    searchInput.value = "";
+    isVideoListOpen = false;
+  } else {
+    isVideoListOpen = !isVideoListOpen;
+  }
+  renderActiveView();
+});
 
 dailyHoursInput.addEventListener("input", () => {
   renderActiveView();
@@ -353,6 +383,7 @@ form.addEventListener("submit", async (e) => {
     rangeStartInput.value = rangeStart;
     rangeEndInput.value = rangeEnd;
     searchInput.value = "";
+    isVideoListOpen = false;
 
     setStatus("");
     setRangeError("");

@@ -8,7 +8,10 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>YouTube Playlist Analyzer</h1>
+    <div class="topbar-inner">
+      <span class="brand">Playlist Analyzer</span>
+      <span class="brand-sub">Duration & study planner</span>
+    </div>
   </header>
 
   <main class="container">
@@ -24,24 +27,46 @@
 
     <p id="status-msg" class="status"></p>
 
-    <section id="playlist-summary" class="card hidden">
-      <h2 id="playlist-title"></h2>
-      <div class="stats">
-        <span><strong>Videos:</strong> <span id="selected-count">0</span> / <span id="total-videos">0</span></span>
-        <span><strong>Duration:</strong> <span id="total-duration">0s</span></span>
+    <!-- HERO ANALYZER -->
+    <section id="playlist-summary" class="hero-card hidden">
+      <div class="hero-top">
+        <p class="eyebrow">Playlist Overview</p>
+        <h2 id="playlist-title" class="hero-title"></h2>
       </div>
-      <div id="speed-grid" class="speed-grid"></div>
+
+      <div class="hero-metrics">
+        <div class="hero-duration-block">
+          <span class="metric-label">Total Watch Time (1×)</span>
+          <div id="total-duration" class="hero-duration">0s</div>
+        </div>
+        <div class="hero-count-block">
+          <span class="metric-label">Videos Included</span>
+          <div class="hero-count">
+            <span id="selected-count">0</span>
+            <span class="hero-count-total">/ <span id="total-videos">0</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="speed-section">
+        <span class="metric-label">Playback Speed Breakdown</span>
+        <div id="speed-grid" class="speed-grid"></div>
+      </div>
     </section>
 
+    <!-- STUDY PLANNER -->
     <section id="study-planner" class="card hidden">
-      <h3 class="planner-title">Study Planner</h3>
+      <div class="card-header">
+        <h3>Study Planner</h3>
+        <span id="planner-result" class="planner-result"></span>
+      </div>
       <div class="planner-row">
         <label>
-          Hours / day
+          Daily study time (hrs)
           <input type="number" id="daily-hours" min="0.25" max="24" step="0.25" value="2" />
         </label>
         <label>
-          Speed
+          Playback speed
           <select id="planner-speed">
             <option value="1">1×</option>
             <option value="1.25">1.25×</option>
@@ -50,22 +75,23 @@
             <option value="2">2×</option>
           </select>
         </label>
-        <span id="planner-result" class="planner-result"></span>
       </div>
     </section>
 
+    <!-- RANGE & SEARCH -->
     <section id="selection-controls" class="card hidden">
       <div class="range-row">
+        <span class="control-label">Range</span>
         <label>
-          From #
+          From
           <input type="number" id="range-start" min="1" value="1" />
         </label>
         <label>
-          To #
+          To
           <input type="number" id="range-end" min="1" value="1" />
         </label>
-        <button type="button" id="apply-range-btn" class="btn-secondary">Apply Range</button>
-        <button type="button" id="reset-range-btn" class="btn-ghost">Show All</button>
+        <button type="button" id="apply-range-btn" class="btn-secondary">Apply</button>
+        <button type="button" id="reset-range-btn" class="btn-ghost">Reset</button>
       </div>
       <p id="range-error" class="status error hidden"></p>
 
@@ -73,24 +99,32 @@
         <input
           type="search"
           id="search-input"
-          placeholder="Search video titles (handles typos, e.g. binar search)..."
+          placeholder="Search titles to filter & reveal videos (typo tolerant)..."
         />
         <button type="button" id="clear-search-btn" class="btn-ghost">Clear</button>
       </div>
     </section>
 
+    <!-- COLLAPSIBLE VIDEOS SECTION -->
     <section id="videos-section" class="hidden">
-      <div id="exact-section">
-        <h3 id="exact-heading" class="section-heading hidden">Exact matches</h3>
-        <ul id="video-list" class="video-list"></ul>
-      </div>
+      <button type="button" id="toggle-videos-btn" class="videos-toggle" aria-expanded="false">
+        <span id="toggle-videos-label">Show videos (0)</span>
+        <span id="toggle-videos-chevron" class="chevron">▾</span>
+      </button>
 
-      <div id="fuzzy-section" class="hidden">
-        <h3 class="section-heading">Maybe relevant</h3>
-        <ul id="fuzzy-list" class="video-list"></ul>
-      </div>
+      <div id="videos-panel" class="videos-panel hidden">
+        <div id="exact-section">
+          <h3 id="exact-heading" class="section-heading hidden">Exact matches</h3>
+          <ul id="video-list" class="video-list"></ul>
+        </div>
 
-      <p id="no-results-msg" class="status hidden">No matching videos found.</p>
+        <div id="fuzzy-section" class="hidden">
+          <h3 class="section-heading">Maybe relevant</h3>
+          <ul id="fuzzy-list" class="video-list"></ul>
+        </div>
+
+        <p id="no-results-msg" class="status hidden">No matching videos found.</p>
+      </div>
     </section>
   </main>
 
