@@ -107,64 +107,6 @@ body {
   color: #475569;
 }
 
-.video-list {
-  list-style: none;
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.video-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-}
-
-.video-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.video-num {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #64748b;
-  min-width: 28px;
-}
-
-.video-title {
-  font-size: 0.95rem;
-  color: #0f172a;
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.video-title:hover {
-  color: #2563eb;
-  text-decoration: underline;
-}
-
-.video-duration {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #475569;
-  white-space: nowrap;
-}
-
-.hidden {
-  display: none;
-}
-
 .speed-grid {
   margin-top: 14px;
   padding-top: 14px;
@@ -247,4 +189,91 @@ body {
 
 .btn-ghost:hover {
   background: #e2e8f0;
+}
+
+.search-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  gap: 10px;
+}
+
+.search-row input[type="search"] {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.search-row input[type="search"]:focus {
+  outline: 2px solid #2563eb;
+  border-color: transparent;
+}
+
+.section-heading {
+  margin-top: 18px;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.video-list {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.video-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.video-num {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #64748b;
+  min-width: 28px;
+}
+
+.video-title {
+  font-size: 0.95rem;
+  color: #0f172a;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.video-title:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.video-duration {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.hidden {
+  display: none;
 }

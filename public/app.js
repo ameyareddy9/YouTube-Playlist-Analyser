@@ -22,6 +22,13 @@ const applyRangeBtn = document.getElementById("apply-range-btn");
 const resetRangeBtn = document.getElementById("reset-range-btn");
 const rangeErrorEl = document.getElementById("range-error");
 
+const searchInput = document.getElementById("search-input");
+const clearSearchBtn = document.getElementById("clear-search-btn");
+const exactHeadingEl = document.getElementById("exact-heading");
+const fuzzySectionEl = document.getElementById("fuzzy-section");
+const fuzzyListEl = document.getElementById("fuzzy-list");
+const noResultsMsgEl = document.getElementById("no-results-msg");
+
 const videosSection = document.getElementById("videos-section");
 const videoListEl = document.getElementById("video-list");
 
@@ -71,6 +78,127 @@ function renderSpeedBreakdown(totalSeconds) {
   }
 }
 
+function normalizeText(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function levenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+
+  return dp[m][n];
+}
+
+function getMaxDistance(len) {
+  if (len <= 2) return 0;
+  if (len <= 5) return 1;
+  return 2;
+}
+
+function searchVideos(videos, rawQuery) {
+  const query = normalizeText(rawQuery);
+  if (!query) {
+    return { exact: videos, maybe: [], isSearching: false };
+  }
+
+  const queryWords = query.split(" ");
+  const exact = [];
+  const maybeScored = [];
+
+  for (const video of videos) {
+    const titleNorm = normalizeText(video.title);
+
+    if (titleNorm.includes(query)) {
+      exact.push(video);
+      continue;
+    }
+
+    const titleWords = titleNorm.split(" ");
+    let allWordsMatched = true;
+    let totalDistance = 0;
+
+    for (const qWord of queryWords) {
+      const maxDist = getMaxDistance(qWord.length);
+      let bestDist = Infinity;
+
+      for (const tWord of titleWords) {
+        if (tWord.includes(qWord)) {
+          bestDist = 0;
+          break;
+        }
+        const dist = levenshtein(qWord, tWord);
+        if (dist < bestDist) bestDist = dist;
+      }
+
+      if (bestDist <= maxDist) {
+        totalDistance += bestDist;
+      } else {
+        allWordsMatched = false;
+        break;
+      }
+    }
+
+    if (allWordsMatched) {
+      maybeScored.push({ video, score: totalDistance });
+    }
+  }
+
+  maybeScored.sort((a, b) => a.score - b.score);
+
+  return {
+    exact,
+    maybe: maybeScored.map((entry) => entry.video),
+    isSearching: true,
+  };
+}
+
+function createVideoItem(video) {
+  const li = document.createElement("li");
+  li.className = "video-item";
+
+  const left = document.createElement("div");
+  left.className = "video-left";
+
+  const num = document.createElement("span");
+  num.className = "video-num";
+  num.textContent = `${video.position + 1}.`;
+
+  const link = document.createElement("a");
+  link.className = "video-title";
+  link.href = `https://www.youtube.com/watch?v=${video.videoId}`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = video.title;
+
+  left.append(num, link);
+
+  const duration = document.createElement("span");
+  duration.className = "video-duration";
+  duration.textContent = formatDuration(video.durationSeconds);
+
+  li.append(left, duration);
+  return li;
+}
+
 function getActiveVideos() {
   if (!currentPlaylist) return [];
   return currentPlaylist.videos.slice(rangeStart - 1, rangeEnd);
@@ -91,35 +219,27 @@ function renderActiveView() {
   totalDurationEl.textContent = formatDuration(totalSeconds);
   renderSpeedBreakdown(totalSeconds);
 
+  const { exact, maybe, isSearching } = searchVideos(
+    activeVideos,
+    searchInput.value
+  );
+
   videoListEl.replaceChildren();
+  fuzzyListEl.replaceChildren();
 
-  for (const video of activeVideos) {
-    const li = document.createElement("li");
-    li.className = "video-item";
-
-    const left = document.createElement("div");
-    left.className = "video-left";
-
-    const num = document.createElement("span");
-    num.className = "video-num";
-    num.textContent = `${video.position + 1}.`;
-
-    const link = document.createElement("a");
-    link.className = "video-title";
-    link.href = `https://www.youtube.com/watch?v=${video.videoId}`;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = video.title;
-
-    left.append(num, link);
-
-    const duration = document.createElement("span");
-    duration.className = "video-duration";
-    duration.textContent = formatDuration(video.durationSeconds);
-
-    li.append(left, duration);
-    videoListEl.appendChild(li);
+  for (const video of exact) {
+    videoListEl.appendChild(createVideoItem(video));
   }
+  for (const video of maybe) {
+    fuzzyListEl.appendChild(createVideoItem(video));
+  }
+
+  exactHeadingEl.classList.toggle("hidden", !isSearching || exact.length === 0);
+  fuzzySectionEl.classList.toggle("hidden", maybe.length === 0);
+  noResultsMsgEl.classList.toggle(
+    "hidden",
+    !isSearching || exact.length > 0 || maybe.length > 0
+  );
 
   summarySection.classList.remove("hidden");
   selectionControls.classList.remove("hidden");
@@ -162,6 +282,15 @@ resetRangeBtn.addEventListener("click", () => {
   renderActiveView();
 });
 
+searchInput.addEventListener("input", () => {
+  renderActiveView();
+});
+
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  renderActiveView();
+});
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const rawUrl = urlInput.value.trim();
@@ -191,6 +320,7 @@ form.addEventListener("submit", async (e) => {
     rangeEndInput.max = currentPlaylist.videos.length;
     rangeStartInput.value = rangeStart;
     rangeEndInput.value = rangeEnd;
+    searchInput.value = "";
 
     setStatus("");
     setRangeError("");
