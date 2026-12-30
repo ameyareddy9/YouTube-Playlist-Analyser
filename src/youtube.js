@@ -19,11 +19,11 @@ async function fetchJson(url) {
   return data;
 }
 
-async function fetchPlaylistTitle(playlistId, apiKey) {
+async function fetchPlaylistInfo(playlistId, apiKey) {
   const params = new URLSearchParams({
     part: "snippet",
     id: playlistId,
-    fields: "items(snippet(title))",
+    fields: "items(snippet(title,channelTitle))",
     key: apiKey,
   });
 
@@ -33,8 +33,12 @@ async function fetchPlaylistTitle(playlistId, apiKey) {
     throw new Error("Playlist not found or is private.");
   }
 
-  return data.items[0].snippet.title;
+  return {
+    title: data.items[0].snippet.title,
+    channelTitle: data.items[0].snippet.channelTitle || "Unknown channel",
+  };
 }
+
 
 async function fetchAllPlaylistItems(playlistId, apiKey) {
   const videos = [];
@@ -104,7 +108,7 @@ async function fetchPlaylistData(playlistId) {
     throw new Error("Server is missing YOUTUBE_API_KEY in .env.");
   }
 
-  const title = await fetchPlaylistTitle(playlistId, apiKey);
+  const { title, channelTitle } = await fetchPlaylistInfo(playlistId, apiKey);
   const videos = await fetchAllPlaylistItems(playlistId, apiKey);
 
   const videoIds = videos.map((v) => v.videoId);
@@ -119,6 +123,7 @@ async function fetchPlaylistData(playlistId) {
   return {
     playlistId,
     title,
+    channelTitle,
     videos,
   };
 }

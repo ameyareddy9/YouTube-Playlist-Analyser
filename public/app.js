@@ -41,6 +41,9 @@ const toggleVideosLabel = document.getElementById("toggle-videos-label");
 const videosPanel = document.getElementById("videos-panel");
 const videoListEl = document.getElementById("video-list");
 
+const playlistChannelEl = document.getElementById("playlist-channel");
+
+
 function formatDuration(totalSeconds) {
   const safeSeconds = Math.max(0, Math.round(Number(totalSeconds) || 0));
   const hours = Math.floor(safeSeconds / 3600);
@@ -254,6 +257,10 @@ function renderActiveView() {
   );
 
   playlistTitleEl.textContent = currentPlaylist.title;
+    playlistChannelEl.textContent = currentPlaylist.channelTitle
+    ? `By ${currentPlaylist.channelTitle}`
+    : "";
+
   selectedCountEl.textContent = activeVideos.length;
   totalVideosEl.textContent = currentPlaylist.videos.length;
   totalDurationEl.textContent = formatDuration(totalSeconds);
