@@ -15,6 +15,11 @@ const totalVideosEl = document.getElementById("total-videos");
 const totalDurationEl = document.getElementById("total-duration");
 const speedGridEl = document.getElementById("speed-grid");
 
+const studyPlannerSection = document.getElementById("study-planner");
+const dailyHoursInput = document.getElementById("daily-hours");
+const plannerSpeedSelect = document.getElementById("planner-speed");
+const plannerResultEl = document.getElementById("planner-result");
+
 const selectionControls = document.getElementById("selection-controls");
 const rangeStartInput = document.getElementById("range-start");
 const rangeEndInput = document.getElementById("range-end");
@@ -76,6 +81,23 @@ function renderSpeedBreakdown(totalSeconds) {
     pill.append(label, value);
     speedGridEl.appendChild(pill);
   }
+}
+
+function renderStudyPlan(totalSeconds) {
+  const hoursPerDay = Number(dailyHoursInput.value);
+  const speed = Number(plannerSpeedSelect.value) || 1;
+
+  if (!hoursPerDay || hoursPerDay <= 0) {
+    plannerResultEl.textContent = "Enter valid hours/day.";
+    return;
+  }
+
+  const adjustedHours = totalSeconds / speed / 3600;
+  const days = adjustedHours / hoursPerDay;
+  const roundedDays = Math.ceil(days);
+  const dayLabel = roundedDays === 1 ? "day" : "days";
+
+  plannerResultEl.textContent = `~${days.toFixed(1)} days (about ${roundedDays} ${dayLabel} at ${speed}×)`;
 }
 
 function normalizeText(text) {
@@ -218,6 +240,7 @@ function renderActiveView() {
   totalVideosEl.textContent = currentPlaylist.videos.length;
   totalDurationEl.textContent = formatDuration(totalSeconds);
   renderSpeedBreakdown(totalSeconds);
+  renderStudyPlan(totalSeconds);
 
   const { exact, maybe, isSearching } = searchVideos(
     activeVideos,
@@ -242,9 +265,18 @@ function renderActiveView() {
   );
 
   summarySection.classList.remove("hidden");
+  studyPlannerSection.classList.remove("hidden");
   selectionControls.classList.remove("hidden");
   videosSection.classList.remove("hidden");
 }
+
+dailyHoursInput.addEventListener("input", () => {
+  renderActiveView();
+});
+
+plannerSpeedSelect.addEventListener("change", () => {
+  renderActiveView();
+});
 
 applyRangeBtn.addEventListener("click", () => {
   if (!currentPlaylist) return;

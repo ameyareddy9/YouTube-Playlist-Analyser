@@ -33,6 +33,27 @@
       <div id="speed-grid" class="speed-grid"></div>
     </section>
 
+    <section id="study-planner" class="card hidden">
+      <h3 class="planner-title">Study Planner</h3>
+      <div class="planner-row">
+        <label>
+          Hours / day
+          <input type="number" id="daily-hours" min="0.25" max="24" step="0.25" value="2" />
+        </label>
+        <label>
+          Speed
+          <select id="planner-speed">
+            <option value="1">1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="1.75">1.75×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <span id="planner-result" class="planner-result"></span>
+      </div>
+    </section>
+
     <section id="selection-controls" class="card hidden">
       <div class="range-row">
         <label>
