@@ -204,6 +204,19 @@ body {
   line-height: 1.3;
 }
 
+.hero-channel {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--lavender);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+
 .hero-metrics {
   margin-top: 22px;
   padding: 20px;
@@ -337,6 +350,15 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--ink);
+}
+
+.planner-note {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-top: 2px;
 }
 
 .planner-result {
@@ -612,17 +634,4 @@ body {
   .brand-sub {
     display: none;
   }
-}
-
-.hero-channel {
-  display: inline-block;
-  margin-top: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--ink);
-  background: var(--lavender);
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  padding: 3px 12px;
 }

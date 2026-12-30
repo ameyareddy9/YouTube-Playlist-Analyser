@@ -11,12 +11,14 @@ const analyzeBtn = document.getElementById("analyze-btn");
 const statusMsg = document.getElementById("status-msg");
 const summarySection = document.getElementById("playlist-summary");
 const playlistTitleEl = document.getElementById("playlist-title");
+const playlistChannelEl = document.getElementById("playlist-channel");
 const selectedCountEl = document.getElementById("selected-count");
 const totalVideosEl = document.getElementById("total-videos");
 const totalDurationEl = document.getElementById("total-duration");
 const speedGridEl = document.getElementById("speed-grid");
 
 const studyPlannerSection = document.getElementById("study-planner");
+const plannerRangeNoteEl = document.getElementById("planner-range-note");
 const dailyHoursInput = document.getElementById("daily-hours");
 const plannerSpeedSelect = document.getElementById("planner-speed");
 const plannerResultEl = document.getElementById("planner-result");
@@ -40,9 +42,6 @@ const toggleVideosBtn = document.getElementById("toggle-videos-btn");
 const toggleVideosLabel = document.getElementById("toggle-videos-label");
 const videosPanel = document.getElementById("videos-panel");
 const videoListEl = document.getElementById("video-list");
-
-const playlistChannelEl = document.getElementById("playlist-channel");
-
 
 function formatDuration(totalSeconds) {
   const safeSeconds = Math.max(0, Math.round(Number(totalSeconds) || 0));
@@ -90,16 +89,18 @@ function renderSpeedBreakdown(totalSeconds) {
   }
 }
 
-function renderStudyPlan(totalSeconds) {
+function renderStudyPlan(selectedRangeSeconds, selectedCount) {
   const hoursPerDay = Number(dailyHoursInput.value);
   const speed = Number(plannerSpeedSelect.value) || 1;
+
+  plannerRangeNoteEl.textContent = `Planning videos #${rangeStart}–#${rangeEnd} (${selectedCount} videos)`;
 
   if (!hoursPerDay || hoursPerDay <= 0) {
     plannerResultEl.textContent = "Enter valid hours/day.";
     return;
   }
 
-  const adjustedHours = totalSeconds / speed / 3600;
+  const adjustedHours = selectedRangeSeconds / speed / 3600;
   const days = adjustedHours / hoursPerDay;
   const roundedDays = Math.ceil(days);
   const dayLabel = roundedDays === 1 ? "day" : "days";
@@ -251,21 +252,22 @@ function renderActiveView() {
   if (!currentPlaylist) return;
 
   const activeVideos = getActiveVideos();
-  const totalSeconds = activeVideos.reduce(
+  const rangeSeconds = activeVideos.reduce(
     (sum, video) => sum + video.durationSeconds,
     0
   );
 
   playlistTitleEl.textContent = currentPlaylist.title;
-    playlistChannelEl.textContent = currentPlaylist.channelTitle
+  playlistChannelEl.textContent = currentPlaylist.channelTitle
     ? `By ${currentPlaylist.channelTitle}`
     : "";
+  playlistChannelEl.classList.toggle("hidden", !currentPlaylist.channelTitle);
 
   selectedCountEl.textContent = activeVideos.length;
   totalVideosEl.textContent = currentPlaylist.videos.length;
-  totalDurationEl.textContent = formatDuration(totalSeconds);
-  renderSpeedBreakdown(totalSeconds);
-  renderStudyPlan(totalSeconds);
+  totalDurationEl.textContent = formatDuration(rangeSeconds);
+  renderSpeedBreakdown(rangeSeconds);
+  renderStudyPlan(rangeSeconds, activeVideos.length);
 
   const { exact, maybe, isSearching } = searchVideos(
     activeVideos,
