@@ -27,10 +27,26 @@
     <section id="playlist-summary" class="card hidden">
       <h2 id="playlist-title"></h2>
       <div class="stats">
-        <span><strong>Videos:</strong> <span id="total-videos">0</span></span>
-        <span><strong>Total Duration:</strong> <span id="total-duration">0s</span></span>
+        <span><strong>Videos:</strong> <span id="selected-count">0</span> / <span id="total-videos">0</span></span>
+        <span><strong>Duration:</strong> <span id="total-duration">0s</span></span>
       </div>
       <div id="speed-grid" class="speed-grid"></div>
+    </section>
+
+    <section id="selection-controls" class="card hidden">
+      <div class="range-row">
+        <label>
+          From #
+          <input type="number" id="range-start" min="1" value="1" />
+        </label>
+        <label>
+          To #
+          <input type="number" id="range-end" min="1" value="1" />
+        </label>
+        <button type="button" id="apply-range-btn" class="btn-secondary">Apply Range</button>
+        <button type="button" id="reset-range-btn" class="btn-ghost">Show All</button>
+      </div>
+      <p id="range-error" class="status error hidden"></p>
     </section>
 
     <section id="videos-section" class="hidden">
